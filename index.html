@@ -1,0 +1,82 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>DOLCE — Artisanal Italian Tiramisu Patisserie</title>
+    <meta
+      name="description"
+      content="DOLCE artisanal Italian patisserie. Silky Venetian mascarpone, 24-hour cold-brewed espresso, and hand-dusted 68% Valrhona dark cocoa."
+    />
+
+    <!-- Preload Critical Hero Cutout & Google Fonts -->
+    <link rel="preload" as="image" href="assets/tiramisu-classico.png" />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,500;0,600;0,700;1,400;1,600&family=Plus+Jakarta+Sans:wght@300;400;500;600;700&display=swap"
+      rel="stylesheet"
+    />
+
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script>
+      tailwind.config = {
+        theme: {
+          extend: {
+            colors: {
+              espresso: '#140D0A',
+              cocoa: '#1E1410',
+              mascarpone: '#F6EFE6',
+              gold: '#C89B54',
+              crema: '#8B5A2B',
+              cocoaDust: '#3B2314',
+              biscuit: '#A97442',
+              ivory: '#FAF3E8',
+              ink: '#1C120C',
+            },
+            fontFamily: {
+              editorial: ['"Cormorant Garamond"', 'Georgia', 'serif'],
+              sans: ['"Plus Jakarta Sans"', 'sans-serif'],
+            },
+          },
+        },
+      };
+    </script>
+
+    <link rel="stylesheet" href="styles.css" />
+
+    <!-- Core Runtime Libraries (React 18 + HTM + GSAP ScrollTrigger + Lenis + Three.js) -->
+    <script crossorigin src="https://unpkg.com/react@18/umd/react.production.min.js"></script>
+    <script crossorigin src="https://unpkg.com/react-dom@18/umd/react-dom.production.min.js"></script>
+    <script src="https://unpkg.com/htm@3.1.1/dist/htm.umd.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/gsap.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/ScrollTrigger.min.js"></script>
+    <script src="https://unpkg.com/lenis@1.1.13/dist/lenis.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+  </head>
+
+  <body class="bg-[#140D0A] text-[#FAF3E8] antialiased">
+    <div id="root"></div>
+
+    <!-- Modular Application Scripts -->
+    <script defer src="src/data/dolceData.js"></script>
+    <script defer src="src/components/OrbitLoader.js"></script>
+    <script defer src="src/components/CocoaParticlesCanvas.js"></script>
+    <script defer src="src/components/DolceTextParticles.js"></script>
+    <script defer src="src/components/Navbar.js"></script>
+    <script defer src="src/components/HeroSection.js"></script>
+    <script defer src="src/components/ModelFlightSection.js"></script>
+    <script defer src="src/components/AnatomySection.js"></script>
+    <script defer src="src/components/HighlightRailSection.js"></script>
+    <script defer src="src/components/AromaRingSection.js"></script>
+    <script defer src="src/components/CraftBentoSection.js"></script>
+    <script defer src="src/components/FlavorEditionsSection.js"></script>
+    <script defer src="src/components/SensoryRitualSection.js"></script>
+    <script defer src="src/components/ReviewsSection.js"></script>
+    <script defer src="src/components/TastingConfigurator.js"></script>
+    <script defer src="src/components/CartDrawer.js"></script>
+    <script defer src="src/components/Footer.js"></script>
+    <script defer src="src/App.js"></script>
+  </body>
+</html>
