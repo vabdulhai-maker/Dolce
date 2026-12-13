@@ -63,7 +63,7 @@ window.Dolce = window.Dolce || {};
     }, [active, playing]);
 
     return html`
-      <section className="relative w-full py-20 sm:py-28 bg-[#140D0A] text-[#FAF3E8] overflow-hidden">
+      <section id="highlights" className="relative w-full py-20 sm:py-28 bg-[#140D0A] text-[#FAF3E8] overflow-hidden">
         <div className="max-w-6xl mx-auto px-6 sm:px-10 lg:px-16 mb-10 flex flex-col sm:flex-row sm:items-end justify-between gap-4">
           <div>
             <p className="text-[11px] uppercase tracking-[0.28em] text-[#C89B54] mb-2">

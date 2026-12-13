@@ -220,6 +220,7 @@ window.Dolce = window.Dolce || {};
 
     return html`
       <section
+        id="aroma"
         aria-label="Cold Steep Aroma Resonance"
         className="relative w-full overflow-clip bg-[#140D0A] text-[#FAF3E8] py-16 sm:py-24 px-6 sm:px-10"
       >

@@ -5,42 +5,33 @@ window.Dolce = window.Dolce || {};
   const html = htm.bind(React.createElement);
 
   /**
-   * Minimalist Orbit Loader inspired by Webild's LoaderMarkOrbit.
-   * Briefly displays a rotating champagne-gold orbital ring around the DOLCE monogram
-   * while fonts & hero cutout preload, then dissolves cleanly.
+   * Minimalist Orbit Loader modeled after Webild's LoaderMarkOrbit.
+   * Stays visible briefly until fonts + 3D binary mesh are loaded (with safety timeout).
    */
-  window.Dolce.OrbitLoader = function OrbitLoader({ onComplete }) {
+  window.Dolce.OrbitLoader = function OrbitLoader({ meshReady = false }) {
     const [visible, setVisible] = useState(true);
     const [fading, setFading] = useState(false);
+    const [minTimeElapsed, setMinTimeElapsed] = useState(false);
 
     useEffect(() => {
-      let done = false;
-      const finish = () => {
-        if (done) return;
-        done = true;
+      const minTimer = setTimeout(() => setMinTimeElapsed(true), 550);
+      const maxTimer = setTimeout(() => {
         setFading(true);
-        setTimeout(() => {
-          setVisible(false);
-          if (onComplete) onComplete();
-        }, 420);
+        setTimeout(() => setVisible(false), 420);
+      }, 4500);
+      return () => {
+        clearTimeout(minTimer);
+        clearTimeout(maxTimer);
       };
-
-      const img = new Image();
-      img.src = 'assets/tiramisu-classico.png';
-      const imgReady = img.complete
-        ? Promise.resolve()
-        : new Promise((res) => {
-            img.onload = res;
-            img.onerror = res;
-          });
-      const fontsReady =
-        document.fonts && document.fonts.ready ? document.fonts.ready.catch(() => {}) : Promise.resolve();
-
-      Promise.race([
-        Promise.all([imgReady, fontsReady, new Promise((res) => setTimeout(res, 650))]),
-        new Promise((res) => setTimeout(res, 1800)),
-      ]).then(finish);
     }, []);
+
+    useEffect(() => {
+      if (meshReady && minTimeElapsed && !fading) {
+        setFading(true);
+        const t = setTimeout(() => setVisible(false), 420);
+        return () => clearTimeout(t);
+      }
+    }, [meshReady, minTimeElapsed, fading]);
 
     if (!visible) return null;
 
@@ -86,7 +77,7 @@ window.Dolce = window.Dolce || {};
               DOLCE
             </span>
             <span className="text-[9px] uppercase tracking-[0.34em] text-[#C89B54] mt-1.5 block">
-              Milano • India
+              Loading 3D Atelier
             </span>
           </div>
         </div>

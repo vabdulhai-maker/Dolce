@@ -5,9 +5,9 @@ window.Dolce = window.Dolce || {};
   const html = htm.bind(React.createElement);
 
   /**
-   * 3D Scroll-Flight Scenes modeled after Webild's FeaturesModelFlight:
-   * Three alternating editorial beats where the transparent 3D tiramisu slice turns,
-   * rotates in perspective, and glides across left/right lanes as you scroll.
+   * Persistent 3D Scroll-Flight Choreography modeled directly after Webild's FeaturesModelFlight:
+   * Places [data-tiramisu] targets on alternating sides so TiramisuStage smoothly flies, turns,
+   * and shifts editions across the screen as the user scrolls.
    */
   window.Dolce.ModelFlightSection = function ModelFlightSection() {
     const containerRef = useRef(null);
@@ -19,23 +19,17 @@ window.Dolce = window.Dolce || {};
         title: 'Turn every spoon into pure silk.',
         description:
           'Single-origin espresso mocha rosettes whipped fresh at dawn, resting on a dry veil of stone-ground 68% Valrhona dark cocoa.',
-        image: 'assets/tiramisu-classico.png',
-        glow: 'rgba(200, 155, 84, 0.28)',
         side: 'right',
-        fromPose: { x: -40, y: 30, rotateY: -24, rotateX: 8, rotateZ: -10, scale: 0.88 },
-        toPose: { x: 18, y: -18, rotateY: 16, rotateX: -4, rotateZ: 6, scale: 1.06 },
+        pose: '{"rx":16,"ry":-68,"rz":-10,"scale":1.04,"light":0.95,"flavor":"classico"}',
       },
       {
         id: 'flight-2',
         tag: '02 • Venetian Zabaglione',
         title: 'Soft where it melts. Crisp where it grounds.',
         description:
-          'Air-whipped Lombardy mascarpone suspended over Savoiardi sponge steeped 24 hours in cold-extracted Arabica—anchored by caramelized biscuit.',
-        image: 'assets/tiramisu-nocciola.png',
-        glow: 'rgba(196, 124, 62, 0.28)',
+          'Air-whipped Lombardy mascarpone suspended over Savoiardi sponge steeped 24 hours in cold-extracted Arabica—anchored by caramelized hazelnut biscuit.',
         side: 'left',
-        fromPose: { x: 40, y: 26, rotateY: 24, rotateX: 6, rotateZ: 10, scale: 0.9 },
-        toPose: { x: -18, y: -16, rotateY: -18, rotateX: -5, rotateZ: -6, scale: 1.08 },
+        pose: '{"rx":12,"ry":-158,"rz":10,"scale":1.06,"light":0.92,"flavor":"nocciola"}',
       },
       {
         id: 'flight-3',
@@ -43,11 +37,8 @@ window.Dolce = window.Dolce || {};
         title: 'Light on the palate. Unforgettable finish.',
         description:
           'Volcanic Bronte pistachio praline folded into chilled cream layers—zero stabilizers, zero preservatives, crafted in numbered micro-batches.',
-        image: 'assets/tiramisu-pistacchio.png',
-        glow: 'rgba(130, 175, 92, 0.24)',
         side: 'right',
-        fromPose: { x: -34, y: 28, rotateY: -20, rotateX: 10, rotateZ: -8, scale: 0.9 },
-        toPose: { x: 14, y: -20, rotateY: 18, rotateX: -6, rotateZ: 7, scale: 1.06 },
+        pose: '{"rx":28,"ry":-235,"rz":-7,"scale":1.02,"light":0.95,"flavor":"pistacchio"}',
       },
     ];
 
@@ -55,31 +46,16 @@ window.Dolce = window.Dolce || {};
       if (typeof gsap === 'undefined' || typeof ScrollTrigger === 'undefined') return;
       const ctx = gsap.context(() => {
         beats.forEach((beat) => {
-          const wrap = `.flight-scene-${beat.id}`;
-          const model = `.flight-model-${beat.id}`;
-          const copy = `.flight-copy-${beat.id}`;
-
-          gsap.fromTo(model, beat.fromPose, {
-            ...beat.toPose,
-            ease: 'none',
-            scrollTrigger: {
-              trigger: wrap,
-              start: 'top bottom',
-              end: 'bottom top',
-              scrub: 0.9,
-            },
-          });
-
           gsap.fromTo(
-            copy,
-            { opacity: 0, y: 40 },
+            `.flight-copy-${beat.id}`,
+            { opacity: 0, y: 36 },
             {
               opacity: 1,
               y: 0,
-              duration: 0.85,
+              duration: 0.75,
               ease: 'power3.out',
               scrollTrigger: {
-                trigger: wrap,
+                trigger: `.flight-scene-${beat.id}`,
                 start: 'top 68%',
                 once: true,
               },
@@ -93,49 +69,30 @@ window.Dolce = window.Dolce || {};
 
     return html`
       <section
+        id="craft"
         ref=${containerRef}
-        aria-label="3D Craft Choreography"
+        aria-label="3D Tiramisu Design Choreography"
         className="relative w-full overflow-x-clip bg-[#140D0A] text-[#FAF3E8]"
       >
         ${beats.map(
           (beat) => html`
             <div
               key=${beat.id}
-              className=${`flight-scene-${beat.id} relative mx-auto max-w-6xl min-h-[82vh] lg:min-h-[88vh] px-6 sm:px-10 lg:px-16 py-16 flex flex-col lg:flex-row items-center justify-between gap-10`}
+              className=${`flight-scene-${beat.id} relative mx-auto flex h-svh lg:h-[92svh] max-w-6xl items-end pb-16 lg:items-center lg:pb-0 px-6 sm:px-10 lg:px-16`}
             >
-              <!-- 3D Gliding Product Stage -->
+              <!-- Persistent 3D Model Anchor Slot (Rendered by TiramisuStage) -->
               <div
-                className=${`relative w-full lg:w-[55%] flex items-center justify-center ${
-                  beat.side === 'left' ? 'lg:order-2' : 'lg:order-1'
+                aria-hidden="true"
+                data-tiramisu=${beat.pose}
+                className=${`pointer-events-none absolute inset-x-6 bottom-[36%] top-20 lg:bottom-[15%] lg:top-[10%] lg:w-[54%] xl:w-[58%] ${
+                  beat.side === 'right' ? 'lg:left-0 lg:right-auto' : 'lg:left-auto lg:right-0'
                 }`}
-              >
-                <div
-                  aria-hidden="true"
-                  className="pointer-events-none absolute w-[320px] h-[320px] sm:w-[440px] sm:h-[440px] rounded-full"
-                  style=${{
-                    background: `radial-gradient(circle, ${beat.glow} 0%, transparent 68%)`,
-                    filter: 'blur(26px)',
-                  }}
-                />
-                <div
-                  className=${`flight-model-${beat.id} will-change-transform`}
-                  style=${{ transformStyle: 'preserve-3d', perspective: '1200px' }}
-                >
-                  <div className="animate-dolce-float">
-                    <img
-                      src=${beat.image}
-                      alt=${beat.title}
-                      className="tiramisu-cutout-shadow w-[260px] sm:w-[370px] lg:w-[440px] h-auto select-none pointer-events-none"
-                      draggable="false"
-                    />
-                  </div>
-                </div>
-              </div>
+              />
 
               <!-- Sticky Editorial Copy -->
               <div
-                className=${`flight-copy-${beat.id} relative z-10 w-full lg:w-[42%] text-center lg:text-left ${
-                  beat.side === 'left' ? 'lg:order-1' : 'lg:order-2'
+                className=${`flight-copy-${beat.id} relative z-10 w-full text-center lg:w-[40%] lg:text-left ${
+                  beat.side === 'right' ? 'lg:ml-auto' : 'lg:mr-auto'
                 }`}
               >
                 <span className="inline-block text-[10px] uppercase tracking-[0.28em] text-[#C89B54] font-semibold mb-3">

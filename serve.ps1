@@ -15,6 +15,8 @@ $mimeTypes = @{
   ".jpeg" = "image/jpeg"
   ".svg"  = "image/svg+xml"
   ".json" = "application/json"
+  ".bin"  = "application/octet-stream"
+  ".obj"  = "text/plain; charset=utf-8"
 }
 
 try {

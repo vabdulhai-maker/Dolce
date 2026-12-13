@@ -4,6 +4,11 @@ window.Dolce = window.Dolce || {};
   const { useState, useRef } = React;
   const html = htm.bind(React.createElement);
 
+  /**
+   * Patisserie Menu & Interactive Coffret Configurator (INR ₹) modeled after
+   * Webild's PricingProductBuy: live interactive 3D WebGL Tiramisu preview canvas
+   * paired with flavor swatches, box size selector, and four value pillar cards.
+   */
   window.Dolce.TastingConfigurator = function TastingConfigurator({
     selectedFlavorId,
     onSelectFlavor,
@@ -40,13 +45,17 @@ window.Dolce = window.Dolce || {};
       setTimeout(() => setJustAdded(false), 1600);
     };
 
+    const perks = [
+      { title: '24-Hour Cold Steep', desc: 'Zero bitter tannins, pure Arabica chocolate aroma.' },
+      { title: 'Zero Preservatives', desc: 'Hand-piped daily in small numbered Milano batches.' },
+      { title: '68% Valrhona Cocoa', desc: 'Stone-ground dark cocoa sifted fresh to order.' },
+      { title: 'Chilled 4°C Coffret', desc: 'Insulated luxury box keeping every rosette crisp.' },
+    ];
+
     return html`
       <section
         id="order"
-        className="relative w-full py-24 sm:py-32 px-6 sm:px-10 lg:px-16 overflow-hidden"
-        style=${{
-          background: 'linear-gradient(180deg, #140D0A 0%, #1D130F 100%)',
-        }}
+        className="relative w-full py-20 sm:py-28 px-6 sm:px-10 lg:px-16 overflow-hidden bg-[#140D0A] text-[#FAF3E8]"
       >
         <div
           aria-hidden="true"
@@ -58,34 +67,35 @@ window.Dolce = window.Dolce || {};
         />
 
         <div className="relative z-10 max-w-6xl mx-auto">
-          <div className="text-center mb-12">
-            <p className="text-[11px] uppercase tracking-[0.28em] text-[#C89B54] mb-3">
-              07 • Patisserie Menu & Tasting Coffret
+          <div className="mb-10 sm:mb-12">
+            <p className="text-[11px] uppercase tracking-[0.28em] text-[#C89B54] mb-2">
+              Patisserie Menu & Coffret
             </p>
             <h2 className="font-editorial text-4xl sm:text-5xl lg:text-6xl font-semibold text-[#FAF3E8]">
-              Menu & <span className="italic text-[#C89B54]">Chilled Coffret</span>
+              Pick Your <span className="italic text-[#C89B54]">Signature Cut.</span>
             </h2>
           </div>
 
-          <!-- Patisserie Menu Board (Indian Rupees ₹) -->
-          <div className="mb-10 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+          <!-- Patisserie Menu Grid (INR ₹) -->
+          <div className="mb-8 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
             ${flavors.map((fl) => {
               const slicePrice = BASE_SLICE_INR + fl.priceDelta;
               const isSelected = fl.id === activeFlavor.id;
               return html`
-                <div
+                <button
                   key=${fl.id}
+                  type="button"
                   onClick=${() => onSelectFlavor(fl.id)}
-                  className=${`cursor-pointer rounded-2xl p-5 border transition-all duration-300 flex flex-col justify-between gap-4 ${
+                  className=${`text-left rounded-2xl p-5 border transition-all duration-300 flex flex-col justify-between gap-3 ${
                     isSelected
-                      ? 'border-[#C89B54] bg-[rgba(200,155,84,0.12)] shadow-[0_12px_30px_rgba(200,155,84,0.12)]'
-                      : 'border-[rgba(200,155,84,0.18)] bg-[#19100C]/80 hover:border-[#C89B54]/50'
+                      ? 'border-[#C89B54] bg-[rgba(200,155,84,0.13)] shadow-[0_12px_28px_rgba(200,155,84,0.14)]'
+                      : 'border-[rgba(200,155,84,0.18)] bg-[#1C120E]/85 hover:border-[#C89B54]/50'
                   }`}
                 >
-                  <div className="flex items-start justify-between gap-3">
+                  <div className="w-full flex items-start justify-between gap-2">
                     <div>
                       <span className="text-[10px] uppercase tracking-[0.22em] text-[#C89B54] font-semibold">
-                        ${fl.num} • 180g Cut
+                        ${fl.num} • 180g Slice
                       </span>
                       <h3 className="font-editorial text-2xl font-semibold text-[#FAF3E8] mt-0.5">
                         ${fl.name}
@@ -98,72 +108,73 @@ window.Dolce = window.Dolce || {};
                   <p className="text-xs text-[#FAF3E8]/62 leading-relaxed">
                     ${fl.notes}
                   </p>
-                </div>
+                </button>
               `;
             })}
           </div>
 
-          <div className="glass-card-dark rounded-[2rem] p-6 sm:p-10 lg:p-12 grid grid-cols-1 lg:grid-cols-12 gap-10 items-center">
-            <!-- Left Live Product Preview -->
-            <div className="lg:col-span-5 flex flex-col items-center justify-center relative py-4">
+          <!-- Flagship Product Configurator Card (Live 3D WebGL Preview + Box Selector) -->
+          <div className="glass-card-dark rounded-[2rem] p-6 sm:p-10 lg:p-14 grid grid-cols-1 lg:grid-cols-12 gap-8 items-center">
+            <!-- Left Live 3D WebGL Tiramisu Canvas -->
+            <div className="lg:col-span-5 relative h-[21rem] sm:h-[26rem] w-full flex items-center justify-center">
               <div
                 aria-hidden="true"
-                className="absolute w-64 h-64 rounded-full"
+                className="pointer-events-none absolute w-64 h-64 rounded-full transition-all duration-500"
                 style=${{
                   background: `radial-gradient(circle, ${activeFlavor.glowColor} 0%, transparent 72%)`,
-                  filter: 'blur(20px)',
+                  filter: 'blur(24px)',
                 }}
               />
-              <div className="animate-dolce-float relative z-10">
-                <img
-                  src=${activeFlavor.image}
-                  alt=${activeFlavor.name}
-                  className="tiramisu-cutout-shadow w-[230px] sm:w-[290px] h-auto object-contain select-none"
-                  draggable="false"
-                />
-              </div>
-              <div className="mt-4 text-center">
-                <span className="text-[10px] uppercase tracking-[0.24em] text-[#C89B54] block mb-1">
-                  Selected Edition
-                </span>
-                <p className="font-editorial text-2xl text-[#FAF3E8]">${activeFlavor.name}</p>
-              </div>
+              <canvas
+                data-tiramisu-card='{"rx":22,"ry":-36,"rz":0,"scale":1.08,"light":0.95}'
+                className="absolute inset-0 w-full h-full pointer-events-none"
+              />
+              <div className="absolute inset-6 pointer-events-none" />
             </div>
 
-            <!-- Right Interactive Configurator -->
-            <div className="lg:col-span-7 space-y-7">
-              <!-- Edition Quick Switch -->
+            <!-- Right Controls -->
+            <div className="lg:col-span-7 space-y-6">
               <div>
-                <label className="block text-[10px] uppercase tracking-[0.24em] text-[#FAF3E8]/55 mb-3">
-                  1. Choose Signature Edition
-                </label>
-                <div className="grid grid-cols-2 sm:grid-cols-4 gap-2.5">
+                <h3 className="font-editorial text-3xl sm:text-4xl font-semibold text-[#FAF3E8]">
+                  ${activeFlavor.name}
+                </h3>
+                <p className="text-sm text-[#FAF3E8]/72 mt-2 leading-relaxed max-w-lg">
+                  ${activeFlavor.description}
+                </p>
+              </div>
+
+              <!-- Swatch Radiogroup -->
+              <div>
+                <span className="block text-[10px] uppercase tracking-[0.24em] text-[#FAF3E8]/50 mb-3">
+                  Edition Flavor
+                </span>
+                <div role="radiogroup" aria-label="Flavor Edition" className="flex items-center gap-3">
                   ${flavors.map((fl) => {
                     const active = fl.id === activeFlavor.id;
                     return html`
                       <button
                         key=${fl.id}
                         type="button"
+                        role="radio"
+                        aria-checked=${active}
+                        aria-label=${fl.name}
                         onClick=${() => onSelectFlavor(fl.id)}
-                        className=${`px-3 py-2.5 rounded-xl text-xs text-left border transition-all duration-300 ${
-                          active
-                            ? 'border-[#C89B54] bg-[rgba(200,155,84,0.16)] text-[#FAF3E8]'
-                            : 'border-[rgba(200,155,84,0.16)] bg-[#140D0A]/50 text-[#FAF3E8]/65 hover:border-[#C89B54]/45'
+                        style=${{ backgroundColor: fl.ringColor }}
+                        className=${`w-8 h-8 rounded-full border-2 border-[#140D0A] transition-all duration-300 ${
+                          active ? 'ring-2 ring-[#FAF3E8] scale-110' : 'ring-1 ring-[#C89B54]/40 opacity-75 hover:opacity-100'
                         }`}
-                      >
-                        <span className="block text-[10px] text-[#C89B54] font-semibold">${fl.num}</span>
-                        <span className="block truncate font-medium mt-0.5">${fl.name.split(' ')[0]}</span>
-                      </button>
+                      />
                     `;
                   })}
+                  <span className="ml-2 text-xs font-medium text-[#C89B54]">${activeFlavor.subtitle}</span>
                 </div>
               </div>
 
-              <!-- Box Size Selector -->
+              <!-- Box Size Selector (INR ₹) -->
               <div>
-                <label className="block text-[10px] uppercase tracking-[0.24em] text-[#FAF3E8]/55 mb-3">
-                  2. Select Box Format (INR ₹)
-                </label>
+                <span className="block text-[10px] uppercase tracking-[0.24em] text-[#FAF3E8]/50 mb-3">
+                  Box Format (INR ₹)
+                </span>
                 <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                   ${boxes.map((box) => {
                     const active = box.id === activeBox.id;
@@ -181,11 +192,9 @@ window.Dolce = window.Dolce || {};
                         }`}
                       >
                         <div>
-                          <div className="flex items-center gap-2">
-                            <span className="font-editorial text-xl font-semibold text-[#FAF3E8]">
-                              ${box.name}
-                            </span>
-                          </div>
+                          <span className="font-editorial text-xl font-semibold text-[#FAF3E8] block">
+                            ${box.name}
+                          </span>
                           <span className="block text-[11px] text-[#FAF3E8]/58 mt-0.5">${box.servings}</span>
                         </div>
                         <span className="text-sm font-semibold text-[#C89B54] shrink-0">
@@ -195,25 +204,19 @@ window.Dolce = window.Dolce || {};
                     `;
                   })}
                 </div>
-                <p className="text-xs text-[#FAF3E8]/65 mt-3 leading-relaxed">
-                  ${activeBox.detail}
-                </p>
               </div>
 
-              <!-- Price Display & Magnetic Gold CTA -->
+              <!-- Price + CTA -->
               <div className="pt-4 border-t border-[rgba(200,155,84,0.2)] flex flex-col sm:flex-row sm:items-center justify-between gap-5">
                 <div>
                   <span className="block text-[10px] uppercase tracking-[0.24em] text-[#FAF3E8]/50">
-                    Chilled 4°C Total (Incl. Taxes)
+                    Chilled 4°C Total
                   </span>
-                  <div className="flex items-baseline gap-2.5 mt-1">
-                    <span
-                      key=${totalPrice}
-                      className="font-editorial text-4xl sm:text-5xl font-semibold text-[#FAF3E8] transition-all duration-300"
-                    >
+                  <div className="flex items-baseline gap-2.5 mt-0.5">
+                    <span className="font-editorial text-4xl sm:text-5xl font-semibold text-[#FAF3E8]">
                       ${formatINR(totalPrice)}
                     </span>
-                    <span className="text-xs text-[#C89B54]">• Complimentary Gift Ribbon</span>
+                    <span className="text-xs text-[#C89B54]">• Complimentary Ribbon</span>
                   </div>
                 </div>
 
@@ -228,10 +231,27 @@ window.Dolce = window.Dolce || {};
                   }}
                   className="bg-brushed-gold text-[#140D0A] font-semibold text-xs sm:text-sm uppercase tracking-[0.2em] px-8 py-4 rounded-full shadow-[0_14px_36px_rgba(200,155,84,0.34)] transition-transform duration-200 active:scale-95"
                 >
-                  ${justAdded ? 'Added to Your Coffret ✓' : 'Reserve Your Box'}
+                  ${justAdded ? 'Added to Coffret ✓' : 'Reserve Your Box'}
                 </button>
               </div>
             </div>
+          </div>
+
+          <!-- 4 Minimal Craft Pillars (Replacing PricingProductBuy bottom 4 cards) -->
+          <div className="mt-5 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+            ${perks.map(
+              (perk) => html`
+                <div key=${perk.title} className="glass-card-dark rounded-3xl p-6 sm:p-7">
+                  <span className="w-2 h-2 rounded-full bg-[#C89B54] block mb-4" />
+                  <h3 className="font-editorial text-2xl font-semibold text-[#FAF3E8] mb-2">
+                    ${perk.title}
+                  </h3>
+                  <p className="text-xs text-[#FAF3E8]/68 leading-relaxed">
+                    ${perk.desc}
+                  </p>
+                </div>
+              `
+            )}
           </div>
         </div>
       </section>

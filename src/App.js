@@ -8,7 +8,7 @@ window.Dolce = window.Dolce || {};
     const [selectedFlavorId, setSelectedFlavorId] = useState('classico');
     const [cartItems, setCartItems] = useState([]);
     const [cartOpen, setCartOpen] = useState(false);
-    const [introReady, setIntroReady] = useState(false);
+    const [meshReady, setMeshReady] = useState(false);
     const lenisRef = useRef(null);
 
     useEffect(() => {
@@ -54,11 +54,6 @@ window.Dolce = window.Dolce || {};
       }
     };
 
-    const handleReserveFlavor = (flavorId) => {
-      setSelectedFlavorId(flavorId);
-      handleNavigate('#order');
-    };
-
     const handleAddToCart = ({ box, flavor, unitPrice }) => {
       const key = `${box.id}-${flavor.id}`;
       setCartItems((prev) => {
@@ -79,16 +74,12 @@ window.Dolce = window.Dolce || {};
 
     const {
       OrbitLoader,
+      TiramisuStage,
       Navbar,
       HeroSection,
       ModelFlightSection,
-      AnatomySection,
       HighlightRailSection,
       AromaRingSection,
-      CraftBentoSection,
-      FlavorEditionsSection,
-      SensoryRitualSection,
-      ReviewsSection,
       TastingConfigurator,
       CartDrawer,
       Footer,
@@ -96,7 +87,13 @@ window.Dolce = window.Dolce || {};
 
     return html`
       <div className="min-h-screen w-full bg-[#140D0A] text-[#FAF3E8] selection:bg-[#C89B54] selection:text-[#140D0A]">
-        <${OrbitLoader} onComplete=${() => setIntroReady(true)} />
+        <${OrbitLoader} meshReady=${meshReady} />
+
+        <!-- Persistent Scroll-Driven 3D Tiramisu WebGL Stage (z-[2], behind DOLCE text in Hero) -->
+        <${TiramisuStage}
+          selectedFlavorId=${selectedFlavorId}
+          onReady=${() => setMeshReady(true)}
+        />
 
         <${Navbar}
           cartCount=${totalCount}
@@ -104,24 +101,15 @@ window.Dolce = window.Dolce || {};
           onNavigate=${handleNavigate}
         />
 
-        <main>
+        <main className="relative">
           <${HeroSection}
-            introReady=${introReady}
-            onScrollToAnatomy=${() => handleNavigate('#anatomy')}
+            introReady=${meshReady}
+            onScrollToNext=${() => handleNavigate('#craft')}
             onNavigate=${handleNavigate}
           />
           <${ModelFlightSection} />
-          <${AnatomySection} />
           <${HighlightRailSection} />
           <${AromaRingSection} />
-          <${CraftBentoSection} />
-          <${FlavorEditionsSection}
-            selectedFlavorId=${selectedFlavorId}
-            onSelectFlavor=${setSelectedFlavorId}
-            onReserveFlavor=${handleReserveFlavor}
-          />
-          <${SensoryRitualSection} />
-          <${ReviewsSection} />
           <${TastingConfigurator}
             selectedFlavorId=${selectedFlavorId}
             onSelectFlavor=${setSelectedFlavorId}

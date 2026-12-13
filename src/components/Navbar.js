@@ -16,10 +16,10 @@ window.Dolce = window.Dolce || {};
     }, []);
 
     const navLinks = [
-      { label: 'Craft', target: '#craft' },
-      { label: 'Layers', target: '#anatomy' },
-      { label: 'Flavors', target: '#flavors' },
-      { label: 'Story', target: '#ritual' },
+      { label: 'Design', target: '#craft' },
+      { label: 'Highlights', target: '#highlights' },
+      { label: 'Aroma', target: '#aroma' },
+      { label: 'Menu', target: '#order' },
     ];
 
     return html`
@@ -31,7 +31,6 @@ window.Dolce = window.Dolce || {};
               : 'bg-[rgba(20,13,10,0.38)] backdrop-blur-md border border-[rgba(200,155,84,0.18)]'
           }`}
         >
-          <!-- Brand Wordmark -->
           <a
             href="#hero"
             onClick=${(e) => {
@@ -46,7 +45,6 @@ window.Dolce = window.Dolce || {};
             </span>
           </a>
 
-          <!-- Center Links -->
           <div className="hidden md:flex items-center gap-8">
             ${navLinks.map(
               (link) => html`
@@ -65,7 +63,6 @@ window.Dolce = window.Dolce || {};
             )}
           </div>
 
-          <!-- CTA + Cart Badge -->
           <div className="flex items-center gap-2">
             ${cartCount > 0 &&
             html`<button
@@ -84,7 +81,7 @@ window.Dolce = window.Dolce || {};
               onClick=${() => onNavigate('#order')}
               className="bg-brushed-gold text-[#140D0A] text-xs font-semibold uppercase tracking-[0.16em] px-4 sm:px-5 py-2.5 rounded-full shadow-[0_6px_24px_rgba(200,155,84,0.32)] transition-all duration-300 hover:scale-[1.03] active:scale-[0.98]"
             >
-              Order Now
+              Order
             </button>
           </div>
         </nav>
