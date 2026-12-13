@@ -71,11 +71,17 @@ window.Dolce = window.Dolce || {};
                           key=${item.key}
                           className="glass-card-dark rounded-2xl p-4 flex items-center gap-4"
                         >
-                          <img
-                            src=${item.flavor.image}
-                            alt=${item.flavor.name}
-                            className="w-14 h-14 object-contain shrink-0"
-                          />
+                          <div
+                            className="w-12 h-12 rounded-xl border border-[rgba(200,155,84,0.35)] flex items-center justify-center shrink-0"
+                            style=${{
+                              background: `radial-gradient(circle, ${item.flavor.glowColor} 0%, #140D0A 90%)`,
+                            }}
+                          >
+                            <span
+                              className="w-4 h-4 rounded-full border border-[#FAF3E8]/50"
+                              style=${{ backgroundColor: item.flavor.ringColor }}
+                            />
+                          </div>
                           <div className="flex-1 min-w-0">
                             <p className="font-editorial text-lg font-semibold truncate">
                               ${item.box.name}

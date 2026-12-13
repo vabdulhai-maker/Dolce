@@ -5,7 +5,7 @@ window.Dolce = window.Dolce || {};
   const html = htm.bind(React.createElement);
 
   function App() {
-    const [selectedFlavorId, setSelectedFlavorId] = useState('classico');
+    const [selectedFlavorId, setSelectedFlavorId] = useState('classic');
     const [cartItems, setCartItems] = useState([]);
     const [cartOpen, setCartOpen] = useState(false);
     const [meshReady, setMeshReady] = useState(false);
@@ -107,7 +107,10 @@ window.Dolce = window.Dolce || {};
             onScrollToNext=${() => handleNavigate('#craft')}
             onNavigate=${handleNavigate}
           />
-          <${ModelFlightSection} />
+          <${ModelFlightSection}
+            onSelectFlavor=${setSelectedFlavorId}
+            onScrollToOrder=${() => handleNavigate('#order')}
+          />
           <${HighlightRailSection} />
           <${AromaRingSection} />
           <${TastingConfigurator}

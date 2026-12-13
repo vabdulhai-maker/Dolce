@@ -77,11 +77,11 @@ window.Dolce = window.Dolce || {};
           }}
         />
 
-        <!-- 3D Tiramisu Model Anchor Slot (Rendered on TiramisuStage at z-[2], behind DOLCE text) -->
+        <!-- 3D Tiramisu Model Anchor Slot (Rendered on TiramisuStage at z-[2], behind DOLCE text, 35% smaller) -->
         <div
           aria-hidden="true"
-          data-tiramisu='{"rx":22,"ry":-36,"rz":0,"scale":0.95,"fy":0.02,"light":0.95,"flavor":"classico"}'
-          className="pointer-events-none absolute inset-x-8 top-[6.5rem] bottom-[10rem] lg:inset-x-[23%] lg:top-[5rem] lg:bottom-[9rem]"
+          data-tiramisu='{"rx":22,"ry":-36,"rz":0,"scale":0.62,"fy":0.02,"light":0.95,"flavor":"classic"}'
+          className="pointer-events-none absolute inset-x-10 top-[7rem] bottom-[10.5rem] lg:inset-x-[25%] lg:top-[5.5rem] lg:bottom-[9.5rem]"
         />
 
         <!-- Giant DOLCE Typography + WebGL GPU Particle Title IN FRONT OF 3D Cake (z-[3]) -->

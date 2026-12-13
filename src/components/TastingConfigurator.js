@@ -126,7 +126,7 @@ window.Dolce = window.Dolce || {};
                 }}
               />
               <canvas
-                data-tiramisu-card='{"rx":22,"ry":-36,"rz":0,"scale":1.08,"light":0.95}'
+                data-tiramisu-card='{"rx":22,"ry":-36,"rz":0,"scale":0.74,"light":0.95}'
                 className="absolute inset-0 w-full h-full pointer-events-none"
               />
               <div className="absolute inset-6 pointer-events-none" />

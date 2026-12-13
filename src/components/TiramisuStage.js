@@ -9,7 +9,7 @@ window.Dolce = window.Dolce || {};
   const CAM_Z = 22;
 
   const EDITION_PALETTES = {
-    classico: {
+    classic: {
       biscuit: '#A96E38',
       sponge: '#3E1C0E',
       cream: '#F8EFE0',
@@ -17,29 +17,29 @@ window.Dolce = window.Dolce || {};
       rosette: '#804D30',
       rosetteDust: '#381B0D',
     },
-    pistacchio: {
-      biscuit: '#9D7B42',
-      sponge: '#5B6C34',
-      cream: '#E9F0D6',
-      dust: '#6D8C3B',
-      rosette: '#8FAD58',
-      rosetteDust: '#4D6B27',
+    oreo: {
+      biscuit: '#1E1A1C',
+      sponge: '#171316',
+      cream: '#FAF7F2',
+      dust: '#181416',
+      rosette: '#DCD5CD',
+      rosetteDust: '#1B1719',
     },
-    nocciola: {
-      biscuit: '#9A5B2A',
-      sponge: '#482411',
-      cream: '#F5E7D2',
-      dust: '#5C3116',
-      rosette: '#8E532E',
-      rosetteDust: '#47210D',
+    biscoff: {
+      biscuit: '#BA6927',
+      sponge: '#753B15',
+      cream: '#F4DFC1',
+      dust: '#A4531B',
+      rosette: '#C47734',
+      rosetteDust: '#7D3B11',
     },
-    matcha: {
-      biscuit: '#A87442',
-      sponge: '#385C33',
-      cream: '#F2EFE1',
-      dust: '#3D6F36',
-      rosette: '#76A468',
-      rosetteDust: '#2C5628',
+    pistachio: {
+      biscuit: '#8E7B42',
+      sponge: '#4E652E',
+      cream: '#E6F1D2',
+      dust: '#668E34',
+      rosette: '#8EB556',
+      rosetteDust: '#476A1F',
     },
   };
 
@@ -140,30 +140,23 @@ window.Dolce = window.Dolce || {};
         .replace(
           '#include <color_fragment>',
           `#include <color_fragment>
-           // Normalized height along body [-1.058 .. 0.775]
            float h = clamp((vCakePos.y + 1.058) / 1.833, 0.0, 1.0);
            float coarse = fbm3(vCakePos * 3.8);
            float fine = fbm3(vCakePos * 16.5);
            float micro = noise3(vCakePos * 46.0);
 
-           // Organic undulating layer heights
            float biscuitTop = 0.165 + (coarse - 0.5) * 0.045;
            float spongeTop = 0.445 + (coarse - 0.5) * 0.11;
            float ribbonTop = 0.575 + (fbm3(vCakePos * 6.0 + 4.2) - 0.5) * 0.07;
 
-           // 1. Golden Crisp Biscuit Base
            vec3 biscuitCol = mix(uBiscuit * 0.72, uBiscuit * 1.18, fine);
            biscuitCol = mix(biscuitCol, uBiscuit * 0.52, smoothstep(0.62, 0.9, micro) * 0.55);
 
-           // 2. Espresso-Soaked Savoiardi Sponge
            float pores = smoothstep(0.32, 0.72, fine);
            vec3 spongeCol = mix(uSponge * 0.65, uSponge * 1.38, pores);
            spongeCol = mix(spongeCol, uCream * 0.75, smoothstep(0.68, 0.92, coarse) * 0.42);
 
-           // 3. Lower Mascarpone & Espresso Ribbon
            vec3 lowerCream = mix(uCream * 0.92, uSponge * 1.05, smoothstep(0.55, 0.82, coarse) * 0.35);
-
-           // 4. Whipped Mascarpone Crown
            vec3 creamCol = mix(uCream * 0.90, uCream * 1.04, fine);
 
            vec3 layerCol = biscuitCol;
@@ -171,7 +164,6 @@ window.Dolce = window.Dolce || {};
            layerCol = mix(layerCol, lowerCream, smoothstep(spongeTop - 0.025, spongeTop + 0.025, h));
            layerCol = mix(layerCol, creamCol, smoothstep(ribbonTop - 0.02, ribbonTop + 0.02, h));
 
-           // 5. Top Canopy Cocoa Dusting + natural top-edge trickle streaks
            float topFace = smoothstep(0.50, 0.84, vCakeNorm.y);
            float trickleWave = sin(vCakePos.x * 18.0 + coarse * 6.0) * sin(vCakePos.z * 18.0 + fine * 5.0);
            float sideDrip = smoothstep(0.84, 0.98, h + trickleWave * 0.045) * smoothstep(0.42, 0.78, fine);
@@ -241,12 +233,24 @@ window.Dolce = window.Dolce || {};
            float ridge = smoothstep(0.35, 0.85, vRosNorm.y);
            vec3 creamTone = mix(uRosette * 0.84, uRosette * 1.15, ridge);
            float cocoaSpeck = smoothstep(0.46, 0.82, grain) * smoothstep(0.15, 0.75, vRosNorm.y);
-           diffuseColor.rgb = mix(creamTone, uRosetteDust, cocoaSpeck * 0.65);`
+           diffuseColor.rgb = mix(creamTone, uRosetteDust, cocoaSpeck * 0.68);`
         );
     };
   }
 
-  window.Dolce.TiramisuStage = function TiramisuStage({ selectedFlavorId = 'classico', onReady }) {
+  function makePaletteState(id) {
+    const p = EDITION_PALETTES[id] || EDITION_PALETTES.classic;
+    return {
+      uBiscuit: new THREE.Color(p.biscuit),
+      uSponge: new THREE.Color(p.sponge),
+      uCream: new THREE.Color(p.cream),
+      uDust: new THREE.Color(p.dust),
+      uRosette: new THREE.Color(p.rosette),
+      uRosetteDust: new THREE.Color(p.rosetteDust),
+    };
+  }
+
+  window.Dolce.TiramisuStage = function TiramisuStage({ selectedFlavorId = 'classic', onReady }) {
     const stageRef = useRef(null);
     const activeFlavorRef = useRef(selectedFlavorId);
     activeFlavorRef.current = selectedFlavorId;
@@ -287,7 +291,6 @@ window.Dolce = window.Dolce || {};
       const camera = new THREE.PerspectiveCamera(FOV, 1, 0.1, 150);
       camera.position.set(0, 0, CAM_Z);
 
-      // Warm Golden-Hour Studio Lighting Rig
       const keyLight = new THREE.DirectionalLight('#FFEAD0', 1.65);
       keyLight.position.set(5.5, 8.5, 7.5);
       scene.add(keyLight);
@@ -299,8 +302,7 @@ window.Dolce = window.Dolce || {};
       const bounceLight = new THREE.HemisphereLight('#FFF2DE', '#26140C', 0.55);
       scene.add(bounceLight);
 
-      // Procedural PBR Uniforms (smoothly interpolated per section & flavor)
-      const p0 = EDITION_PALETTES.classico;
+      const p0 = EDITION_PALETTES.classic;
       const uniforms = {
         uBiscuit: { value: new THREE.Color(p0.biscuit) },
         uSponge: { value: new THREE.Color(p0.sponge) },
@@ -309,6 +311,9 @@ window.Dolce = window.Dolce || {};
         uRosette: { value: new THREE.Color(p0.rosette) },
         uRosetteDust: { value: new THREE.Color(p0.rosetteDust) },
       };
+
+      const scrollState = makePaletteState('classic');
+      const cardState = makePaletteState(activeFlavorRef.current);
 
       const bodyMat = new THREE.MeshStandardMaterial({
         color: '#ffffff',
@@ -324,13 +329,11 @@ window.Dolce = window.Dolce || {};
       });
       applyRosetteShader(rosetteMat, uniforms);
 
-      // Soft Contact Shadow Shader Plane beneath the 3D cake
       const shadowUniforms = {
-        uOpacity: { value: 0.55 },
-        uScale: { value: 1.0 },
+        uOpacity: { value: 0.52 },
       };
       const shadowPlane = new THREE.Mesh(
-        new THREE.PlaneGeometry(4.6, 4.6),
+        new THREE.PlaneGeometry(4.4, 4.4),
         new THREE.ShaderMaterial({
           uniforms: shadowUniforms,
           transparent: true,
@@ -403,12 +406,12 @@ window.Dolce = window.Dolce || {};
         rx: 18,
         ry: -34,
         rz: 0,
-        scale: 1,
+        scale: 0.65,
         fx: 0,
         fy: 0,
         opacity: 1,
         light: 0.9,
-        flavor: 'classico',
+        flavor: 'classic',
       };
 
       function sampleAnchorPose({ data }, rect) {
@@ -428,7 +431,6 @@ window.Dolce = window.Dolce || {};
         };
       }
 
-      // Compute continuous Hermite-interpolated 3D state across scroll anchors (like HeadphoneStage)
       function evaluateScrollState() {
         const frames = anchors.flatMap((a) => {
           const r = a.el.getBoundingClientRect();
@@ -471,7 +473,7 @@ window.Dolce = window.Dolce || {};
         const span = Math.max(1, next.at - curr.at);
         const t = clamp01(-curr.at / span);
         const h = t * t * (3 - 2 * t);
-        const m = smoothStep5(clamp01((t - 0.2) / 0.45));
+        const m = smoothStep5(clamp01((t - 0.15) / 0.5));
 
         const out = {};
         for (const k of keys) {
@@ -483,27 +485,48 @@ window.Dolce = window.Dolce || {};
         }
         return {
           pose: out,
-          flavorA: curr.pose.flavor || 'classico',
-          flavorB: next.pose.flavor || 'classico',
+          flavorA: curr.pose.flavor || 'classic',
+          flavorB: next.pose.flavor || 'classic',
           flavorMix: m,
         };
       }
 
       const tmpColA = new THREE.Color();
       const tmpColB = new THREE.Color();
-      function blendPalette(palA, palB, mixAmt, dt) {
-        const k = 1 - Math.exp(-dt * 8);
-        const keys = ['biscuit', 'sponge', 'cream', 'dust', 'rosette', 'rosetteDust'];
-        const uKeys = ['uBiscuit', 'uSponge', 'uCream', 'uDust', 'uRosette', 'uRosetteDust'];
-        for (let i = 0; i < keys.length; i++) {
-          tmpColA.set(palA[keys[i]]);
-          tmpColB.set(palB[keys[i]]);
+      const palettePairs = [
+        ['biscuit', 'uBiscuit'],
+        ['sponge', 'uSponge'],
+        ['cream', 'uCream'],
+        ['dust', 'uDust'],
+        ['rosette', 'uRosette'],
+        ['rosetteDust', 'uRosetteDust'],
+      ];
+
+      function lerpStatePalette(targetState, palA, palB, mixAmt, k) {
+        for (let i = 0; i < palettePairs.length; i++) {
+          const [pKey, uKey] = palettePairs[i];
+          tmpColA.set(palA[pKey]);
+          tmpColB.set(palB[pKey]);
           tmpColA.lerp(tmpColB, mixAmt);
-          uniforms[uKeys[i]].value.lerp(tmpColA, k);
+          targetState[uKey].lerp(tmpColA, k);
         }
       }
 
-      // Render secondary configurator canvas[data-tiramisu-card]
+      function applyStateToUniforms(srcState) {
+        for (let i = 0; i < palettePairs.length; i++) {
+          const uKey = palettePairs[i][1];
+          uniforms[uKey].value.copy(srcState[uKey]);
+        }
+      }
+
+      function applyPaletteImmediate(id) {
+        const pal = EDITION_PALETTES[id] || EDITION_PALETTES.classic;
+        for (let i = 0; i < palettePairs.length; i++) {
+          const [pKey, uKey] = palettePairs[i];
+          uniforms[uKey].value.set(pal[pKey]);
+        }
+      }
+
       let cardSpin = 0;
       let lastFlavorSeen = activeFlavorRef.current;
 
@@ -514,17 +537,24 @@ window.Dolce = window.Dolce || {};
         }
         cardSpin = Math.max(0, cardSpin - dt / 1.05);
 
+        const activePal = EDITION_PALETTES[activeFlavorRef.current] || EDITION_PALETTES.classic;
+        lerpStatePalette(cardState, activePal, activePal, 0, 1 - Math.exp(-dt * 10));
+
         const visibleCards = cardAnchors
           .map((c) => ({ ...c, view: c.canvas.getBoundingClientRect() }))
-          .filter((c) => c.view.width > 2 && c.view.bottom > 0 && c.view.top < viewH);
+          .filter((c) => c.view.width > 2 && c.view.bottom > 0 && c.view.top < viewH && c.view.right > 2 && c.view.left < viewW - 2);
 
         if (!visibleCards.length) return;
 
-        const pal = EDITION_PALETTES[activeFlavorRef.current] || EDITION_PALETTES.classico;
-        blendPalette(pal, pal, 0, dt * 1.5);
         shadowPlane.visible = false;
 
         visibleCards.forEach(({ canvas: cEl, box, pose, view }) => {
+          if (pose.flavor) {
+            applyPaletteImmediate(pose.flavor);
+          } else {
+            applyStateToUniforms(cardState);
+          }
+
           const boxRect = box.getBoundingClientRect();
           const fit = Math.min(1, viewW / view.width, viewH / view.height);
           const w = view.width * fit;
@@ -534,7 +564,7 @@ window.Dolce = window.Dolce || {};
           if (cEl.width !== pw) cEl.width = pw;
           if (cEl.height !== ph) cEl.height = ph;
 
-          const pxSize = Math.min(boxRect.height, boxRect.width / (meshSize.x / meshSize.y)) * (pose.scale || 1) * fit;
+          const pxSize = Math.min(boxRect.height, boxRect.width / (meshSize.x / meshSize.y)) * (pose.scale || 0.72) * fit;
           const worldPerPx = (2 * CAM_Z * Math.tan((FOV * DEG2RAD) / 2)) / h;
 
           const cx = (boxRect.left + boxRect.width / 2 - view.left) * fit;
@@ -543,13 +573,13 @@ window.Dolce = window.Dolce || {};
           root.scale.setScalar((pxSize / meshSize.y) * worldPerPx);
           root.position.set(
             (cx - w / 2) * worldPerPx,
-            (h / 2 - cy + Math.sin(sec * 1.1) * 4) * worldPerPx,
+            (h / 2 - cy + Math.sin(sec * 1.1) * 3.5) * worldPerPx,
             0
           );
 
-          const spinDeg = 360 * smoothStep5(cardSpin);
+          const spinDeg = pose.flavor ? 0 : 360 * smoothStep5(cardSpin);
           root.rotation.set(
-            ((pose.rx || 18) + ptr.y * 5) * DEG2RAD,
+            ((pose.rx || 20) + ptr.y * 5) * DEG2RAD,
             ((pose.ry || -34) + ptr.x * 12 + Math.sin(sec * 0.55) * 4 - spinDeg) * DEG2RAD,
             (pose.rz || 0) * DEG2RAD
           );
@@ -607,15 +637,16 @@ window.Dolce = window.Dolce || {};
           return;
         }
 
-        const palA = EDITION_PALETTES[flavorA] || EDITION_PALETTES.classico;
-        const palB = EDITION_PALETTES[flavorB] || EDITION_PALETTES.classico;
-        blendPalette(palA, palB, flavorMix, dt);
+        const palA = EDITION_PALETTES[flavorA] || EDITION_PALETTES.classic;
+        const palB = EDITION_PALETTES[flavorB] || EDITION_PALETTES.classic;
+        lerpStatePalette(scrollState, palA, palB, flavorMix, 1 - Math.exp(-dt * 9));
+        applyStateToUniforms(scrollState);
 
         const worldPerPx = (2 * CAM_Z * Math.tan((FOV * DEG2RAD) / 2)) / Math.max(1, viewH);
         const swayFactor = reducedMotion ? 0 : 1 / Math.max(1, pose.pxSize / Math.max(1, viewH));
         const arriveScale = lerp(0.55, 1, easeOut);
 
-        const floatY = reducedMotion ? 0 : Math.sin(sec * 1.15) * 6 * swayFactor;
+        const floatY = reducedMotion ? 0 : Math.sin(sec * 1.15) * 5 * swayFactor;
 
         root.scale.setScalar((pose.pxSize / meshSize.y) * worldPerPx * arriveScale);
         root.position.set(
@@ -630,7 +661,6 @@ window.Dolce = window.Dolce || {};
           pose.rz * DEG2RAD
         );
 
-        // Contact shadow synced to hero float
         const heroFade = clamp01(1 - window.scrollY / Math.max(1, viewH * 0.55));
         shadowPlane.visible = heroFade > 0.02;
         if (shadowPlane.visible) {
@@ -641,7 +671,7 @@ window.Dolce = window.Dolce || {};
           );
           const shScale = root.scale.x * (1.0 - (floatY / 28) * 0.08);
           shadowPlane.scale.set(shScale, shScale, shScale);
-          shadowUniforms.uOpacity.value = 0.58 * easeOut * heroFade;
+          shadowUniforms.uOpacity.value = 0.52 * easeOut * heroFade;
         }
 
         const mainEnvInt = (pose.light || 0.9) * clamp01(intro * 2);
@@ -663,7 +693,6 @@ window.Dolce = window.Dolce || {};
       onResize();
       scanAnchors();
 
-      // Fetch compact 3.6MB binary mesh converted from user's uploaded tiramisu-pbr.obj
       fetch('assets/tiramisu-mesh.bin')
         .then((res) => {
           if (!res.ok) throw new Error('HTTP ' + res.status);

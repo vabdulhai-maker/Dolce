@@ -6,43 +6,32 @@ window.Dolce = window.Dolce || {};
 
   /**
    * Interactive Highlight Rail modeled after Webild's FeaturesHighlightRail:
-   * Horizontal snap cards with Play/Pause control and animated pill progress bar.
+   * Horizontal snap cards showcasing all 4 flavors rendered live in 3D via TiramisuStage.
    */
   window.Dolce.HighlightRailSection = function HighlightRailSection() {
     const [active, setActive] = useState(0);
     const [playing, setPlaying] = useState(true);
     const railRef = useRef(null);
+    const flavors = window.Dolce.FLAVORS;
+    const { formatINR, BASE_SLICE_INR } = window.Dolce;
 
-    const slides = [
-      {
-        title: 'Air-whipped Lombardy mascarpone that holds featherlight structure.',
-        tag: 'Texture Study 01',
-        image: 'assets/tiramisu-classico.png',
-        bg: 'linear-gradient(145deg, #241610 0%, #140D0A 100%)',
-        glow: 'rgba(200, 155, 84, 0.28)',
-      },
-      {
-        title: 'Piedmont gianduja praline swirled directly into espresso-kissed sponge.',
-        tag: 'Texture Study 02',
-        image: 'assets/tiramisu-nocciola.png',
-        bg: 'linear-gradient(145deg, #2A1912 0%, #160D09 100%)',
-        glow: 'rgba(196, 124, 62, 0.30)',
-      },
-      {
-        title: 'Volcanic Bronte pistachios stone-milled into emerald cream ribbons.',
-        tag: 'Texture Study 03',
-        image: 'assets/tiramisu-pistacchio.png',
-        bg: 'linear-gradient(145deg, #1E2116 0%, #13110C 100%)',
-        glow: 'rgba(130, 175, 92, 0.25)',
-      },
-      {
-        title: 'Ceremonial Uji first-harvest matcha sifted over vanilla bean mascarpone.',
-        tag: 'Texture Study 04',
-        image: 'assets/tiramisu-matcha.png',
-        bg: 'linear-gradient(145deg, #15221B 0%, #110E0B 100%)',
-        glow: 'rgba(84, 158, 118, 0.26)',
-      },
-    ];
+    const slides = flavors.map((fl, i) => ({
+      id: fl.id,
+      tag: `${fl.num} • ${fl.subtitle}`,
+      title: fl.name,
+      description: fl.notes,
+      price: formatINR(BASE_SLICE_INR + fl.priceDelta),
+      glow: fl.glowColor,
+      ring: fl.ringColor,
+      cardPose: JSON.stringify({
+        rx: 20,
+        ry: -38 - i * 24,
+        rz: 0,
+        scale: 0.72,
+        light: 0.95,
+        flavor: fl.id,
+      }),
+    }));
 
     const scrollToSlide = (idx) => {
       setActive(idx);
@@ -74,7 +63,7 @@ window.Dolce = window.Dolce || {};
             </h2>
           </div>
           <span className="text-xs text-[#FAF3E8]/55 uppercase tracking-[0.2em]">
-            Swipe or Play Study
+            Swipe or Play Tasting Rail
           </span>
         </div>
 
@@ -86,10 +75,9 @@ window.Dolce = window.Dolce || {};
           ${slides.map(
             (slide, idx) => html`
               <article
-                key=${slide.tag}
+                key=${slide.id}
                 onClick=${() => scrollToSlide(idx)}
-                style=${{ background: slide.bg }}
-                className="relative shrink-0 w-[86vw] sm:w-[70vw] max-w-4xl h-[27rem] sm:h-[32rem] rounded-[2rem] border border-[rgba(200,155,84,0.22)] snap-center overflow-hidden grid grid-cols-1 lg:grid-cols-2 items-center p-7 sm:p-12 cursor-pointer"
+                className="relative shrink-0 w-[86vw] sm:w-[70vw] max-w-4xl h-[27rem] sm:h-[31rem] rounded-[2rem] bg-gradient-to-br from-[#231610] to-[#140D0A] border border-[rgba(200,155,84,0.22)] snap-center overflow-hidden grid grid-cols-1 lg:grid-cols-2 items-center p-7 sm:p-12 cursor-pointer"
               >
                 <div
                   aria-hidden="true"
@@ -100,27 +88,31 @@ window.Dolce = window.Dolce || {};
                   }}
                 />
                 <div className="relative z-10 order-2 lg:order-1 text-center lg:text-left">
-                  <span className="text-[10px] uppercase tracking-[0.26em] text-[#C89B54] font-semibold block mb-3">
+                  <span className="text-[10px] uppercase tracking-[0.26em] text-[#C89B54] font-semibold block mb-2.5">
                     ${slide.tag}
                   </span>
-                  <h3 className="font-editorial text-2xl sm:text-4xl font-semibold leading-snug text-[#FAF3E8]">
+                  <h3 className="font-editorial text-3xl sm:text-4xl font-semibold leading-snug text-[#FAF3E8] mb-3">
                     ${slide.title}
                   </h3>
+                  <p className="text-xs sm:text-sm text-[#FAF3E8]/68 mb-4">${slide.description}</p>
+                  <span className="inline-block font-editorial text-2xl font-semibold text-[#C89B54]">
+                    ${slide.price}
+                  </span>
                 </div>
-                <div className="relative z-10 order-1 lg:order-2 flex items-center justify-center">
-                  <img
-                    src=${slide.image}
-                    alt=${slide.title}
-                    className="tiramisu-cutout-shadow w-[180px] sm:w-[270px] lg:w-[320px] h-auto object-contain select-none pointer-events-none transition-transform duration-700 hover:scale-105"
-                    draggable="false"
+
+                <!-- Live 3D WebGL Cake Card Preview -->
+                <div className="relative z-10 order-1 lg:order-2 h-[14rem] sm:h-[20rem] w-full">
+                  <canvas
+                    data-tiramisu-card=${slide.cardPose}
+                    className="absolute inset-0 w-full h-full pointer-events-none"
                   />
+                  <div className="absolute inset-4 pointer-events-none" />
                 </div>
               </article>
             `
           )}
         </div>
 
-        <!-- Webild-style Play/Pause + Animated Pill Controls -->
         <div className="mt-6 flex items-center justify-center gap-3">
           <button
             type="button"
@@ -137,7 +129,7 @@ window.Dolce = window.Dolce || {};
             ${slides.map(
               (s, idx) => html`
                 <button
-                  key=${s.tag}
+                  key=${s.id}
                   type="button"
                   aria-label=${`Show highlight ${idx + 1}`}
                   onClick=${() => scrollToSlide(idx)}
