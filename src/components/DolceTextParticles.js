@@ -72,11 +72,11 @@ window.Dolce = window.Dolce || {};
 
           float flash = 4.0 * step_ * (1.0 - step_);
           vAlpha = smoothstep(0.0, 0.12, step_) * mix(
-            mix(0.48, 0.98, flash),
-            (0.78 + 0.22 * stirred) * (1.0 - life) * smoothstep(0.0, 0.05, life),
+            mix(0.36, 0.82, flash),
+            (0.68 + 0.25 * stirred) * (1.0 - life) * smoothstep(0.0, 0.05, life),
             gust * smoothstep(0.8, 1.0, step_)
           );
-          vShade = 0.6 + 0.55 * seed.y + 0.55 * pow(seed.z, 12.0) + 0.75 * flash + 0.4 * stirred;
+          vShade = 0.42 + 0.44 * seed.y + 0.45 * pow(seed.z, 12.0) + 0.6 * flash + 0.35 * stirred;
           gl_PointSize = uSize * (0.78 + 0.55 * seed.z) * (1.0 + 0.55 * flash + 0.35 * stirred);
           gl_Position = vec4(p.x / uView.x * 2.0 - 1.0, 1.0 - p.y / uView.y * 2.0, 0.0, 1.0);
         }
@@ -122,8 +122,8 @@ window.Dolce = window.Dolce || {};
         uSize: { value: 2 },
         uTop: { value: 0 },
         uTall: { value: 1 },
-        uFrom: { value: new THREE.Color('#FAF3E8') },
-        uTo: { value: new THREE.Color('#C89B54') },
+        uFrom: { value: new THREE.Color('#B88644') },
+        uTo: { value: new THREE.Color('#5E351A') },
       };
 
       const geometry = new THREE.BufferGeometry();

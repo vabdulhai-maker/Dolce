@@ -96,9 +96,10 @@ window.Dolce = window.Dolce || {};
               className="font-editorial font-bold uppercase block leading-none tracking-[0.14em] sm:tracking-[0.18em] text-transparent bg-clip-text"
               style=${{
                 fontSize: 'clamp(5.4rem, 21vw, 21rem)',
-                backgroundImage: 'linear-gradient(180deg, rgba(250,243,232,0.88) 18%, rgba(200,155,84,0.52) 96%)',
-                WebkitTextStroke: '1px rgba(250, 243, 232, 0.42)',
-                filter: 'drop-shadow(0 18px 50px rgba(0, 0, 0, 0.48))',
+                backgroundImage:
+                  'linear-gradient(180deg, rgba(186, 134, 68, 0.92) 0%, rgba(112, 68, 34, 0.95) 52%, rgba(44, 23, 13, 0.96) 100%)',
+                WebkitTextStroke: '1.2px rgba(200, 155, 84, 0.45)',
+                filter: 'drop-shadow(0 14px 36px rgba(6, 3, 2, 0.85))',
               }}
             >
               DOLCE
